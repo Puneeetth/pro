@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PrimeTrade Task Manager — Scalable REST API with JWT Authentication & Role-Based Access" />
+  <title>PrimeTrade Task Manager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ═══ Toast Container ═══ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ═══ Auth Page (Login / Register) ═══ -->
+  <div id="authPage" class="auth-page">
+    <div class="auth-page__logo">
+      <div class="auth-page__logo-icon">PT</div>
+      <span class="auth-page__logo-text">PrimeTrade</span>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginCard" class="card card--auth">
+      <h2 class="auth-page__title">Welcome back</h2>
+      <p class="auth-page__subtitle">Sign in to your account to continue</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn--primary btn--full" id="loginBtn">Sign In</button>
+      </form>
+      <div class="auth-page__toggle">
+        Don't have an account? <a id="showRegister">Create one</a>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerCard" class="card card--auth hidden">
+      <h2 class="auth-page__title">Create account</h2>
+      <p class="auth-page__subtitle">Join PrimeTrade Task Manager</p>
+      <form id="registerForm" autocomplete="off">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" class="form-control" placeholder="John Doe" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="regRole">Role</label>
+          <select id="regRole" class="form-control">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full" id="registerBtn">Create Account</button>
+      </form>
+      <div class="auth-page__toggle">
+        Already have an account? <a id="showLogin">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Dashboard (protected) ═══ -->
+  <div id="dashboardPage" class="hidden">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="navbar__brand">
+        <div class="navbar__logo">PT</div>
+        <span class="navbar__title">PrimeTrade</span>
+      </div>
+      <div class="navbar__user">
+        <div class="navbar__user-info">
+          <div class="navbar__user-name" id="navUserName">—</div>
+          <div class="navbar__user-role" id="navUserRole">—</div>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard">
+      <!-- Greeting -->
+      <div class="dashboard__header">
+        <div class="dashboard__greet">
+          <h1 id="dashGreeting">Hello!</h1>
+          <p>Manage your tasks and stay productive</p>
+        </div>
+        <button class="btn btn--primary" id="addTaskBtn">+ New Task</button>
+      </div>
+
+      <!-- Stats -->
+      <section class="stats" id="statsBar">
+        <div class="stat-card">
+          <div class="stat-card__value" id="statTotal">0</div>
+          <div class="stat-card__label">Total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value" id="statPending">0</div>
+          <div class="stat-card__label">Pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value" id="statInProgress">0</div>
+          <div class="stat-card__label">In Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value" id="statCompleted">0</div>
+          <div class="stat-card__label">Completed</div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <div class="filters">
+        <select id="filterStatus" class="form-control">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="filterPriority" class="form-control">
+          <option value="">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="taskList">
+        <div class="loading-overlay"><div class="spinner"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ Task Modal (Create / Edit) ═══ -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal__header">
+        <h3 class="modal__title" id="modalTitle">New Task</h3>
+        <button class="modal__close" id="modalClose">&times;</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId" />
+        <div class="form-group">
+          <label for="taskTitle">Title *</label>
+          <input type="text" id="taskTitle" class="form-control" placeholder="What needs to be done?" required maxlength="100" />
+        </div>
+        <div class="form-group">
+          <label for="taskDesc">Description</label>
+          <input type="text" id="taskDesc" class="form-control" placeholder="Optional details..." maxlength="500" />
+        </div>
+        <div class="form-group">
+          <label for="taskStatus">Status</label>
+          <select id="taskStatus" class="form-control">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="taskPriority">Priority</label>
+          <select id="taskPriority" class="form-control">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full" id="taskSubmitBtn">Create Task</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
